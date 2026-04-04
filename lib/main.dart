@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'login_page.dart';
+import 'router.dart';
 
 void main() {
   runApp(const MyApp());
@@ -10,15 +10,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Actividad 3 Flutter',
+    return MaterialApp.router(
+      title: 'Actividad 4 Flutter',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primaryColor: Colors.blue,
         appBarTheme: const AppBarTheme(backgroundColor: Colors.blue),
       ),
-      // La aplicación inicia en la página de Login 
-      home: const LoginPage(),
+      routerConfig: router,
     );
   }
 }

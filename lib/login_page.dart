@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'welcome_page.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -9,21 +9,37 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  // Controladores para capturar el texto de los inputs 
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _userController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
 
+  
+  String? _validatePassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Por favor ingresa una contraseña';
+    }
+    if (value.length < 7) {
+      return 'La contraseña debe tener al menos 7 caracteres';
+    }
+    if (!RegExp(r'[0-9]').hasMatch(value)) {
+      return 'La contraseña debe contener al menos un número';
+    }
+    if (!RegExp(r'[a-zA-Z]').hasMatch(value)) {
+      return 'La contraseña debe contener al menos una letra';
+    }
+    return null;
+  }
+
   void _validateLogin() {
-    // Solo abre si el usuario es "Usuario" y la clave "12345" 
-    if (_userController.text == "Mario" && _passController.text == "12345") {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const WelcomePage()),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Credenciales incorrectas")),
-      );
+    if (_formKey.currentState!.validate()) {
+      // Usuario: user, Password: pass12345
+      if (_userController.text == "user" && _passController.text == "pass12345") {
+        context.go('/welcome', extra: _userController.text);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Credenciales incorrectas")),
+        );
+      }
     }
   }
 
@@ -32,48 +48,71 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(title: const Text("Login Page")),
       body: SingleChildScrollView(
-        child: Column( // Uso de widgets de diseño 
+        child: Column(
           children: [
             const SizedBox(height: 60),
             const FlutterLogo(size: 80),
             const Text("Flutter", style: TextStyle(fontSize: 35, color: Colors.grey)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _userController,
-                    decoration: const InputDecoration(hintText: 'Email'),
-                  ),
-                  const SizedBox(height: 15),
-                  TextField(
-                    controller: _passController,
-                    obscureText: true,
-                    decoration: const InputDecoration(hintText: 'Password'),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text("Forgot Password", style: TextStyle(color: Colors.blue)),
-                  const SizedBox(height: 30),
-                  // Botón de Login 
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _validateLogin,
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _userController,
+                      decoration: const InputDecoration(
+                        hintText: 'Usuario',
+                        border: OutlineInputBorder(),
                       ),
-                      child: const Text("Login", style: TextStyle(fontSize: 18)),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Por favor ingresa un usuario';
+                        }
+                        return null;
+                      },
                     ),
-                  ),
-                  const SizedBox(height: 50),
-                  const Text("New User? Create Account"),
-                ],
+                    const SizedBox(height: 15),
+                    TextFormField(
+                      controller: _passController,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        hintText: 'Contraseña',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: _validatePassword,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text("Forgot Password", style: TextStyle(color: Colors.blue)),
+                    const SizedBox(height: 30),
+                    // Botón de Login
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: _validateLogin,
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                        ),
+                        child: const Text("Login", style: TextStyle(fontSize: 18)),
+                      ),
+                    ),
+                    const SizedBox(height: 50),
+                    const Text("New User? Create Account"),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _userController.dispose();
+    _passController.dispose();
+    super.dispose();
   }
 }
